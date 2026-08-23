@@ -1,0 +1,1 @@
+"""Property portal backend package."""

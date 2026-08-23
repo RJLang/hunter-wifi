@@ -30,6 +30,23 @@ When the board is connected to your home router, you will have an easy to use HT
 
 You can change the AP's SSID and password-protect it by changing the values in `include/global_config.h`. You can also change the GPIO that connects to the REM pin of the Hunter system (by default, GPIO16 / D0).
 
+## Property Portal and kiosk design
+
+This repository also includes a local Raspberry Pi property portal prototype for the installed Hunter sprinkler controller. The design is intentionally modular and keeps the sprinkler controller safety logic in the ESP8266 firmware, the portal as a shared local interface, and optional camera/NVR/HA integration isolated behind its own boundaries.
+
+- `docs/property-portal-architecture.md` — architecture, phased plan, risks, backups, and restore requirements
+- `docker-compose.yml` and `Dockerfile` — local Pi deployment with Caddy and the portal shell
+- `property-portal/` — kiosk frontend and backend API with persistence, import validation, and sprinkler safety checks
+- `scripts/setup-pi.sh` and `scripts/backup.sh` — setup and backup helpers for the Raspberry Pi
+
+The current design assumptions are:
+
+- Raspberry Pi 4 Model B / 2 GB
+- 10.1-inch HDMI touchscreen, 1024x600, touch-enabled
+- LAN-only access for now; no port forwarding
+- Hiseeu NVR as recording backend for camera events and stored footage
+- No Home Assistant yet; keep it modular and optional
+
 ## What I'd like to see in the future
 
 Feel free to fork this project and improve it. Some things that would be good to have are:

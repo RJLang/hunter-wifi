@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Property Portal</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">P</div>
+          <div>
+            <h1>Property Portal</h1>
+            <small>LAN kiosk</small>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Main navigation">
+          <button class="nav-item active" data-target="home">Home</button>
+          <button class="nav-item" data-target="map">Property Map</button>
+          <button class="nav-item" data-target="sprinklers">Sprinklers</button>
+          <button class="nav-item" data-target="cameras">Cameras</button>
+          <button class="nav-item" data-target="status">Status</button>
+          <button class="nav-item" data-target="settings">Settings</button>
+        </nav>
+
+        <div class="quick-actions">
+          <button id="allOffButton" class="danger-button">ALL OFF</button>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section id="home" class="view active">
+          <div class="hero">
+            <div>
+              <p class="eyebrow">Overview</p>
+              <h2>Property dashboard</h2>
+            </div>
+            <button id="kioskToggle" class="secondary-button">Toggle kiosk</button>
+          </div>
+
+          <div class="cards dashboard-grid">
+            <article class="card highlight">
+              <h3>System status</h3>
+              <p id="systemStatus">Checking…</p>
+            </article>
+            <article class="card">
+              <h3>Controller</h3>
+              <p id="controllerAddress">Unknown</p>
+            </article>
+            <article class="card">
+              <h3>Map</h3>
+              <p id="mapStatus">Checking…</p>
+            </article>
+            <article class="card">
+              <h3>Camera/NVR</h3>
+              <p id="nvrStatus">Unknown</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="map" class="view">
+          <div class="panel-header">
+            <h2>Property Map</h2>
+          </div>
+          <div class="map-panel">
+            <div class="map-placeholder">
+              <p>Sprinkler Mapper</p>
+              <small>Spatial map and property model are hosted here.</small>
+            </div>
+          </div>
+        </section>
+
+        <section id="sprinklers" class="view">
+          <div class="panel-header">
+            <h2>Sprinklers</h2>
+          </div>
+          <div class="cards sprinkler-grid">
+            <article class="card">
+              <h3>Controller state</h3>
+              <p id="sprinklerState">Unknown</p>
+            </article>
+            <article class="card">
+              <h3>Zone run</h3>
+              <label>Zone</label>
+              <input id="zoneInput" type="number" min="1" max="12" value="1" />
+              <label>Seconds</label>
+              <input id="secondsInput" type="number" min="30" max="900" value="60" />
+              <button id="runZoneButton" class="primary-button">Run selected zone</button>
+            </article>
+          </div>
+        </section>
+
+        <section id="cameras" class="view">
+          <div class="panel-header">
+            <h2>Cameras</h2>
+          </div>
+          <div class="cards camera-grid">
+            <article class="card">
+              <h3>NVR</h3>
+              <p>Use the dedicated camera view for the Hiseeu NVR grid, recordings, and event review. Do not duplicate recordings in the portal.</p>
+            </article>
+            <article class="card">
+              <h3>Quick access</h3>
+              <p id="nvrLink">No configured NVR URL.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="status" class="view">
+          <div class="panel-header">
+            <h2>Status</h2>
+          </div>
+          <div class="cards status-grid">
+            <article class="card">
+              <h3>Controller health</h3>
+              <pre id="statusDump">Loading…</pre>
+            </article>
+          </div>
+        </section>
+
+        <section id="settings" class="view">
+          <div class="panel-header">
+            <h2>Settings</h2>
+          </div>
+          <div class="cards settings-grid">
+            <article class="card">
+              <h3>Portal config</h3>
+              <p>Local LAN mode only. No port forwarding is assumed.</p>
+            </article>
+            <article class="card">
+              <h3>Diagnostics</h3>
+              <button id="refreshButton" class="secondary-button">Refresh status</button>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

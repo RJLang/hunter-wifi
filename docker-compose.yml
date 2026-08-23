@@ -1,0 +1,39 @@
+version: '3.9'
+
+services:
+  portal:
+    build:
+      context: .
+    container_name: property-portal
+    environment:
+      PORT: ${PORT:-8000}
+      DATA_DIR: ${DATA_DIR:-./data}
+      MEDIA_DIR: ${MEDIA_DIR:-./data/media}
+      SPRINKLER_CONTROLLER_URL: ${SPRINKLER_CONTROLLER_URL:-http://192.168.12.240}
+      SPRINKLER_USERNAME: ${SPRINKLER_USERNAME:-admin}
+      SPRINKLER_PASSWORD: ${SPRINKLER_PASSWORD:-change-me}
+      APP_ENV: ${APP_ENV:-local}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./property-portal:/app/property-portal
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.9-alpine
+    container_name: property-portal-caddy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - portal
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

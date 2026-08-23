@@ -1,0 +1,10 @@
+portal.local {
+    reverse_proxy portal:8000
+}
+
+:80 {
+    respond 200 {
+        body "Property portal is starting. Access the portal on http://portal.local or configure your host file."
+        close
+    }
+}
