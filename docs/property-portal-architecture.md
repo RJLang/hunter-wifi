@@ -32,6 +32,7 @@ flowchart LR
         portal[Portal shell + property dashboard]
         mapper[Sprinkler Mapper frontend]
         api[Portal API / SQLite / filesystem storage]
+        bridge[Camera bridge\nlocalhost MJPEG / snapshot]
         sched[Backup, health checks, kiosk launcher]
     end
 
@@ -44,12 +45,20 @@ flowchart LR
     caddy --> portal
     portal --> mapper
     portal --> api
+    portal --> bridge
     api --> controller
     api --> nvr
     api --> ha
     mapper --> api
     cam --> nvr
+    bridge --> cam
 ```
+
+### Camera bridge pattern from the local Hiseeu monitor work
+
+The earlier local Hiseeu camera-monitor session proved the practical pattern: run a small localhost-only bridge that accepts the camera's native stream, converts it to JPEG/MJPEG endpoints, and exposes those endpoints to a local viewer without opening any camera ports to the Internet. That is the pattern this Pi portal should use for the Hiseeu NVR or camera feeds.
+
+The bridge is intentionally separate from the portal so camera outages do not prevent sprinkler control or kiosk operation.
 
 ## Module boundaries
 

@@ -13,11 +13,28 @@ services:
       SPRINKLER_USERNAME: ${SPRINKLER_USERNAME:-admin}
       SPRINKLER_PASSWORD: ${SPRINKLER_PASSWORD:-change-me}
       APP_ENV: ${APP_ENV:-local}
+      NVR_BASE_URL: ${NVR_BASE_URL:-}
+      CAMERA_BRIDGE_URL: ${CAMERA_BRIDGE_URL:-http://127.0.0.1:8090}
     ports:
       - "8000:8000"
     volumes:
       - ./data:/app/data
       - ./property-portal:/app/property-portal
+    restart: unless-stopped
+
+  camera-bridge:
+    image: node:22-alpine
+    working_dir: /app
+    environment:
+      CAMERA_BRIDGE_PORT: ${CAMERA_BRIDGE_PORT:-8090}
+      CAMERA_SNAPSHOT_URL: ${CAMERA_SNAPSHOT_URL:-}
+      CAMERA_STREAM_URL: ${CAMERA_STREAM_URL:-}
+      CAMERA_RTSP_URL: ${CAMERA_RTSP_URL:-}
+      CAMERA_FRAME_INTERVAL_MS: ${CAMERA_FRAME_INTERVAL_MS:-2000}
+    network_mode: host
+    volumes:
+      - ./property-portal/camera-bridge:/app
+    command: sh -lc "npm install --silent && npm start"
     restart: unless-stopped
 
   caddy:

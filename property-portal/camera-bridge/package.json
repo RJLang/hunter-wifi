@@ -1,0 +1,10 @@
+{
+  "name": "property-camera-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local camera bridge for exposing Hiseeu/NVR streams as localhost-only MJPEG endpoints.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

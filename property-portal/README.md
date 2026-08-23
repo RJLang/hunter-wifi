@@ -8,6 +8,7 @@ The goal is a maintainable local portal that runs in kiosk mode on a 10-inch tou
 
 - `frontend/` – shared kiosk shell and navigation UI
 - `backend/` – API, persistence, and safety guards for sprinkler control
+- `camera-bridge/` – localhost-only camera bridge pattern adapted from the earlier Hiseeu local monitor session
 - `docker-compose.yml` in the repo root – local deployment stack
 - `scripts/` – setup, backup, and restore tasks
 

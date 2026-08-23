@@ -38,6 +38,7 @@ async function refreshSystem() {
     const system = await api('/api/system');
     const status = await api('/api/status');
     const map = await api('/api/map');
+    const camera = system.camera && system.camera.ok ? system.camera : await api('/api/camera/status');
     state.system = system;
     state.status = status;
     state.map = map;
@@ -49,6 +50,18 @@ async function refreshSystem() {
     document.getElementById('sprinklerState').textContent = status.ok ? `Active zone: ${status.active_zone ?? 'none'} / busy: ${status.busy ? 'yes' : 'no'}` : 'Controller unavailable';
     document.getElementById('statusDump').textContent = JSON.stringify(status, null, 2);
     document.getElementById('nvrLink').textContent = system.nvr || 'No configured NVR URL.';
+
+    const preview = document.getElementById('cameraPreview');
+    const cameraStatus = document.getElementById('cameraStatus');
+    if (camera && camera.ok && camera.stream_mjpg) {
+      preview.src = camera.stream_mjpg;
+      preview.style.display = 'block';
+      cameraStatus.textContent = 'Camera bridge active';
+    } else {
+      preview.src = '';
+      preview.style.display = 'none';
+      cameraStatus.textContent = camera && camera.error ? `Camera unavailable: ${camera.error}` : 'No local camera bridge configured.';
+    }
   } catch (error) {
     document.getElementById('systemStatus').textContent = 'Error';
     document.getElementById('sprinklerState').textContent = error.message;

@@ -2,6 +2,7 @@ import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib import request
 from urllib.parse import parse_qs, urlparse
 
 from storage import MapStore
@@ -21,6 +22,7 @@ controller = SprinklerController(
     password=os.environ.get("SPRINKLER_PASSWORD", "change-me"),
     allow_zone_8=False,
 )
+CAMERA_BRIDGE_URL = os.environ.get("CAMERA_BRIDGE_URL", "http://127.0.0.1:8090").rstrip("/")
 
 
 def json_response(handler, payload: dict, status: int = 200):
@@ -30,6 +32,22 @@ def json_response(handler, payload: dict, status: int = 200):
     handler.send_header("Content-Length", str(len(body)))
     handler.end_headers()
     handler.wfile.write(body)
+
+
+def fetch_camera_status():
+    if not CAMERA_BRIDGE_URL:
+        return {"ok": False, "error": "Camera bridge URL is not configured."}
+    try:
+        with request.urlopen(f"{CAMERA_BRIDGE_URL}/status", timeout=5) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except Exception as exc:  # pragma: no cover - camera may be unavailable
+        return {"ok": False, "error": str(exc), "bridge": CAMERA_BRIDGE_URL}
+
+    payload.setdefault("stream_mjpg", f"{CAMERA_BRIDGE_URL}/stream.mjpg")
+    payload.setdefault("snapshot_jpg", f"{CAMERA_BRIDGE_URL}/snapshot.jpg")
+    payload.setdefault("bridge", CAMERA_BRIDGE_URL)
+    payload.setdefault("ok", bool(payload.get("ok", False)))
+    return payload
 
 
 def serve_static(handler, relative_path: str):
@@ -74,12 +92,17 @@ class PortalRequestHandler(BaseHTTPRequestHandler):
                     "controller_url": controller.base_url,
                     "status": controller.status(),
                     "nvr": os.environ.get("NVR_BASE_URL", ""),
+                    "camera_bridge": CAMERA_BRIDGE_URL,
+                    "camera": fetch_camera_status(),
                     "kiosk": os.environ.get("KIOSK_MODE", "true").lower() == "true",
                 },
             )
             return
         if parsed.path == "/api/status":
             json_response(self, controller.status())
+            return
+        if parsed.path == "/api/camera/status":
+            json_response(self, fetch_camera_status())
             return
         if parsed.path == "/api/map":
             rows = store.list_maps()
