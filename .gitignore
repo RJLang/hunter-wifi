@@ -2,6 +2,7 @@
 .env.*
 !/.env.example
 
+secrets/
 data/
 property-portal/data/
 property-portal/**/__pycache__/

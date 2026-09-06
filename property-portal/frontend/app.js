@@ -70,7 +70,13 @@ async function refreshSystem() {
 }
 
 document.querySelectorAll('.nav-item').forEach((button) => {
-  button.addEventListener('click', () => switchView(button.dataset.target));
+  button.addEventListener('click', () => {
+    if (button.dataset.target === 'map') {
+      window.location.assign('/mapper/');
+      return;
+    }
+    switchView(button.dataset.target);
+  });
 });
 
 document.getElementById('refreshButton').addEventListener('click', refreshSystem);
@@ -80,6 +86,10 @@ document.getElementById('kioskToggle').addEventListener('click', () => {
   if (kiosk && document.documentElement.requestFullscreen) {
     document.documentElement.requestFullscreen().catch(() => undefined);
   }
+});
+
+document.getElementById('openCameraDashboard').addEventListener('click', () => {
+  window.location.assign('http://localhost:8090/?mode=live');
 });
 
 document.getElementById('allOffButton').addEventListener('click', async () => {

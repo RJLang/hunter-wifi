@@ -1,0 +1,4 @@
+node_modules/
+recordings/
+test-recordings/
+*.log

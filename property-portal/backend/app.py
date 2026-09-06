@@ -105,9 +105,9 @@ class PortalRequestHandler(BaseHTTPRequestHandler):
             json_response(self, fetch_camera_status())
             return
         if parsed.path == "/api/map":
-            rows = store.list_maps()
-            latest = rows[0] if rows else {"id": None, "name": "default"}
-            map_payload = store.load_map(latest["id"]) if latest.get("id") is not None else {"name": "default", "map": {}}
+            map_payload = store.load_active_map()
+            if map_payload is None:
+                map_payload = {"id": None, "name": "default", "map": {}}
             json_response(self, map_payload)
             return
         if parsed.path == "/api/notes":
@@ -117,7 +117,14 @@ class PortalRequestHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         parsed = urlparse(self.path)
-        content_length = int(self.headers.get("Content-Length", "0"))
+        try:
+            content_length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            json_response(self, {"ok": False, "error": "Content-Length must be a number."}, 400)
+            return
+        if content_length < 0 or content_length > MapStore.MAX_MAP_BYTES:
+            json_response(self, {"ok": False, "error": "Request body is too large (maximum 10 MB)."}, 413)
+            return
         body = self.rfile.read(content_length) if content_length else b"{}"
 
         try:
@@ -128,15 +135,26 @@ class PortalRequestHandler(BaseHTTPRequestHandler):
 
         if parsed.path == "/api/map":
             try:
-                saved = store.save_map(payload)
+                expected_map_id = self.headers.get("If-Match")
+                if expected_map_id is None:
+                    json_response(self, {"ok": False, "error": "Missing shared-map revision."}, 428)
+                    return
+                if expected_map_id == "none":
+                    expected_active_map_id = None
+                elif expected_map_id.isdecimal():
+                    expected_active_map_id = int(expected_map_id)
+                else:
+                    json_response(self, {"ok": False, "error": "Invalid shared-map revision."}, 400)
+                    return
+                saved = store.save_active_map(payload, expected_active_map_id=expected_active_map_id)
                 json_response(self, {"ok": True, "map": saved})
-            except ValueError as exc:
-                json_response(self, {"ok": False, "error": str(exc)}, 400)
+            except (ValueError, RuntimeError) as exc:
+                json_response(self, {"ok": False, "error": str(exc)}, 409 if isinstance(exc, RuntimeError) else 400)
             return
 
         if parsed.path == "/api/import":
             try:
-                saved = store.save_map(payload)
+                saved = store.save_active_map(payload, force=True)
                 json_response(self, {"ok": True, "map": saved})
             except ValueError as exc:
                 json_response(self, {"ok": False, "error": str(exc)}, 400)

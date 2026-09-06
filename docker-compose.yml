@@ -1,10 +1,9 @@
-version: '3.9'
-
 services:
   portal:
     build:
       context: .
     container_name: property-portal
+    user: "${PORTAL_UID:-1000}:${PORTAL_GID:-1000}"
     environment:
       PORT: ${PORT:-8000}
       DATA_DIR: ${DATA_DIR:-./data}
@@ -17,24 +16,34 @@ services:
       CAMERA_BRIDGE_URL: ${CAMERA_BRIDGE_URL:-http://127.0.0.1:8090}
     ports:
       - "8000:8000"
+      - "127.0.0.1:8090:8090"
     volumes:
       - ./data:/app/data
       - ./property-portal:/app/property-portal
     restart: unless-stopped
 
   camera-bridge:
-    image: node:22-alpine
-    working_dir: /app
+    build:
+      context: ./property-portal/camera-bridge
+    image: property-camera-bridge:local
+    user: "${PORTAL_UID:-1000}:${PORTAL_GID:-1000}"
     environment:
-      CAMERA_BRIDGE_PORT: ${CAMERA_BRIDGE_PORT:-8090}
-      CAMERA_SNAPSHOT_URL: ${CAMERA_SNAPSHOT_URL:-}
-      CAMERA_STREAM_URL: ${CAMERA_STREAM_URL:-}
-      CAMERA_RTSP_URL: ${CAMERA_RTSP_URL:-}
-      CAMERA_FRAME_INTERVAL_MS: ${CAMERA_FRAME_INTERVAL_MS:-2000}
-    network_mode: host
+      C90_BRIDGE_PORT: ${CAMERA_BRIDGE_PORT:-8090}
+      C90_NVR_HOST: ${C90_NVR_HOST:-}
+      C90_NVR_SDK_PORT: ${C90_NVR_SDK_PORT:-80}
+      C90_NVR_KP2P_PORT: ${C90_NVR_KP2P_PORT:-10000}
+      C90_CREDENTIAL_FILE: /run/secrets/c90-nvr-credentials
+      C90_RECORDING_DIR: /var/lib/c90-recordings
+      C90_SNAPSHOT_DIR: /var/lib/c90-snapshots
+      C90_TRUSTED_DOCKER_GATEWAY: ${C90_TRUSTED_DOCKER_GATEWAY:-}
+    network_mode: "service:portal"
     volumes:
-      - ./property-portal/camera-bridge:/app
-    command: sh -lc "npm install --silent && npm start"
+      - ./data/camera-recordings:/var/lib/c90-recordings
+      - ./data/camera-snapshots:/var/lib/c90-snapshots
+    secrets:
+      - c90-nvr-credentials
+    depends_on:
+      - portal
     restart: unless-stopped
 
   caddy:
@@ -45,6 +54,7 @@ services:
       - "443:443"
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./sprinkler-map/www:/srv/mapper:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
@@ -54,3 +64,7 @@ services:
 volumes:
   caddy_data:
   caddy_config:
+
+secrets:
+  c90-nvr-credentials:
+    file: ${C90_CREDENTIAL_HOST_FILE:-/dev/null}
